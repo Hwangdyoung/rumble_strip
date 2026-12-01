@@ -18,7 +18,7 @@ export function Logo() {
           <path d="M3 17h4c2 0 3-7 5-7s3 7 5 7h4" />
         </svg>
       </span>
-      <span className="whitespace-nowrap text-lg font-bold tracking-tight text-foreground max-[400px]:sr-only">이탈방지턱</span>
+      <span className="whitespace-nowrap text-lg font-semibold tracking-tight text-foreground max-[400px]:sr-only">이탈방지턱</span>
     </span>
   );
 }

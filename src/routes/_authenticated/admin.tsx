@@ -112,7 +112,7 @@ function AdminContent({ myId }: { myId: string }) {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold sm:text-3xl">담당 관리</h1>
+        <h1 className="text-2xl font-semibold sm:text-3xl">담당 관리</h1>
         <p className="mt-1 text-muted-foreground">
           환자마다 담당 의료진을 정합니다. 담당자는 자기 담당 환자만 볼 수 있고, 관리자는 모든 환자를 봅니다.
           연락 담당을 정해 두면 매일 점검이 만든 알림이 그 사람에게 자동으로 배정됩니다.
@@ -134,7 +134,7 @@ function AdminContent({ myId }: { myId: string }) {
           >
             {t.label} <span className="tabular-nums opacity-80">{t.count}</span>
             {t.warn > 0 && (
-              <span className="ml-1.5 rounded-full bg-level-risk px-1.5 py-0.5 text-xs text-primary-foreground tabular-nums" aria-label={t.id === "patients" ? `담당 미배정 ${t.warn}명` : `새 계정 ${t.warn}명`}>
+              <span className="ml-1.5 rounded-full bg-level-caution-soft px-1.5 py-0.5 text-xs text-level-caution-ink tabular-nums" aria-label={t.id === "patients" ? `담당 미배정 ${t.warn}명` : `새 계정 ${t.warn}명`}>
                 {t.warn}
               </span>
             )}

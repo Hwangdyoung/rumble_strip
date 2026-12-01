@@ -1,3 +1,4 @@
+import { ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { RiskCause, RiskLevel } from "@/lib/risk";
 
@@ -24,6 +25,18 @@ export function LevelBadge({ level, className }: { level: RiskLevel; className?:
     >
       <span className={cn("size-1.5 rounded-full", s.dot)} />
       {level}
+    </span>
+  );
+}
+
+/**
+ * '새로 나빠짐' 표시. 주황은 '이탈 위험' 단계에만 쓰므로, 이 표시는 색 대신 모양(위로 꺾인 화살표)으로 구분한다.
+ */
+export function NewWorseMark({ className }: { className?: string }) {
+  return (
+    <span className={cn("inline-flex items-center gap-0.5 whitespace-nowrap rounded-md border border-foreground/25 px-1.5 py-px text-[0.8rem] font-semibold text-foreground", className)}>
+      <ArrowUpRight className="size-3.5" aria-hidden />
+      새로 나빠짐
     </span>
   );
 }

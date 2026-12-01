@@ -59,7 +59,7 @@ export function ResponseGuide({
   return (
     <section aria-label="대응 가이드">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-base font-bold">대응 가이드</h2>
+        <h2 className="text-base font-semibold">대응 가이드</h2>
         <p className="text-xs text-muted-foreground">{GUIDE_NOTE}</p>
       </div>
       <p className="mt-1.5 text-[1.05rem] font-medium leading-relaxed">{guide.headline}</p>

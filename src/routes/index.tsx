@@ -26,7 +26,7 @@ function Index() {
       </header>
       <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center px-4 py-16 sm:px-6">
         <p className="font-semibold text-teal">의료진 전용 · 스타러커스</p>
-        <h1 className="mt-3 text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
+        <h1 className="mt-3 text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">
           환자가 그만두기 전에,<br />먼저 알려드립니다.
         </h1>
         <p className="mt-5 text-lg text-muted-foreground">

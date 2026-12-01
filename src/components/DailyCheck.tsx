@@ -49,7 +49,7 @@ export function DailyCheckStatus({ inline = false }: { inline?: boolean } = {}) 
     else if (d) short = `오늘 점검 완료 · 새 알림 ${d.alerts}건`;
     return (
       <div className="flex items-center gap-1 text-sm" role="status">
-        <span className={cn("text-muted-foreground", q.isError && "text-level-risk")} title={text}>매일 점검 · {short}</span>
+        <span className={cn("text-muted-foreground", q.isError && "text-destructive")} title={text}>매일 점검 · {short}</span>
         <Button variant="ghost" size="icon" className="size-8" disabled={q.isFetching} onClick={() => q.refetch()} aria-label="지금 점검" title="지금 점검">
           <RefreshCw className={cn("size-4", q.isFetching && "animate-spin")} />
         </Button>

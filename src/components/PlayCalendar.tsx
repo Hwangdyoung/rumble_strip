@@ -57,7 +57,7 @@ export function PlayCalendar({ patient, logs, actions, alerts }: Props) {
       <div className="flex items-center justify-between gap-2">
         <Button variant="outline" size="icon" aria-label="이전 달" onClick={() => move(-1)}><ChevronLeft /></Button>
         <div className="text-center">
-          <div className="text-lg font-bold">{view.year}년 {view.month + 1}월</div>
+          <div className="text-lg font-semibold">{view.year}년 {view.month + 1}월</div>
           <div className="text-xs text-muted-foreground">처방 기간 {sm}/{sd} ~ {em}/{ed}</div>
         </div>
         <Button variant="outline" size="icon" aria-label="다음 달" onClick={() => move(1)}><ChevronRight /></Button>
@@ -84,11 +84,10 @@ export function PlayCalendar({ patient, logs, actions, alerts }: Props) {
 
       <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
         <li className="flex items-center gap-1.5"><span className="size-3 rounded-sm" style={{ backgroundColor: "color-mix(in oklab, var(--teal) 70%, var(--card))" }} /> 접속 (진할수록 긴 시간)</li>
-        <li className="flex items-center gap-1.5"><span className="grid size-3 place-items-center rounded-sm bg-muted"><span className="size-1 rounded-full bg-muted-foreground" /></span> 미접속</li>
+        <li className="flex items-center gap-1.5"><span className="size-3 rounded-sm border border-dashed border-level-dropout/70" /> 미접속</li>
         <li className="flex items-center gap-1.5"><span className="size-3 rounded-sm border-2 border-primary" /> 오늘</li>
         <li className="flex items-center gap-1.5"><span className="size-0 border-6 border-transparent border-t-teal border-r-teal" /> 조치 기록</li>
-        <li className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-level-risk" /> 알림 발생</li>
-        <li className="flex items-center gap-1.5"><span className="size-3 rounded-sm border opacity-40" /> 처방 기간 밖</li>
+        <li className="flex items-center gap-1.5"><span className="size-1.5 rounded-full bg-foreground" /> 새로 나빠짐</li>
       </ul>
 
       <div>
@@ -97,14 +96,14 @@ export function PlayCalendar({ patient, logs, actions, alerts }: Props) {
           <span className="tabular-nums text-muted-foreground">{week.days} / {week.target}일</span>
         </div>
         <div className="h-2.5 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuenow={week.days} aria-valuemax={week.target} aria-label="이번 주 접속 진행">
-          <div className="h-full rounded-full bg-teal transition-all" style={{ width: `${Math.min(100, (week.days / week.target) * 100)}%` }} />
+          <div className="h-full rounded-full bg-teal" style={{ width: `${Math.min(100, (week.days / week.target) * 100)}%` }} />
         </div>
       </div>
 
       {selectedDay && (
-        <div className="detail-fade rounded-xl border bg-muted/40 p-4" aria-live="polite">
+        <div className="detail-fade border-t pt-4" aria-live="polite">
           <div className="mb-2 flex flex-wrap items-center gap-2">
-            <span className="font-bold">{Number(selectedDay.key.slice(5, 7))}월 {Number(selectedDay.key.slice(8, 10))}일</span>
+            <span className="font-semibold">{Number(selectedDay.key.slice(5, 7))}월 {Number(selectedDay.key.slice(8, 10))}일</span>
             {selectedRisk && <LevelBadge level={selectedRisk.level} />}
             {selectedRisk && <span className="text-sm tabular-nums text-muted-foreground">위험 {selectedRisk.score}점</span>}
           </div>
@@ -147,17 +146,17 @@ function DayCell({ cell, target, selected, onSelect }: { cell: CalendarDay; targ
       className={cn(
         "relative flex h-auto min-h-11 min-w-0 flex-col items-center justify-center gap-0 rounded-lg border px-0 py-1 text-sm",
         cell.inWindow ? "border-input" : "border-transparent opacity-40",
-        missed && "bg-muted",
+        // 미접속한 날은 끊긴 노면 칸처럼 점선 (처방 중 빠진 날이 한눈에 이어져 보이게)
+        missed && "border-dashed border-level-dropout/70 text-muted-foreground",
         cell.isToday && "ring-2 ring-primary",
         selected && "ring-2 ring-ring",
       )}
       style={played ? { backgroundColor: `color-mix(in oklab, var(--teal) ${Math.round(intensity * 100)}%, var(--card))` } : undefined}
     >
       <span className={cn("leading-none", played && intensity > 0.6 && "font-semibold text-primary-foreground")}>{cell.day}</span>
-      {played && <span className={cn("mt-0.5 text-[10px] leading-none tabular-nums", intensity > 0.6 ? "text-primary-foreground/90" : "text-muted-foreground")}>{cell.minutes}분</span>}
-      {missed && <span className="mt-1 size-1 rounded-full bg-muted-foreground" aria-hidden />}
+      {played && <span className={cn("mt-0.5 text-[11px] leading-none tabular-nums", intensity > 0.6 ? "text-primary-foreground/90" : "text-muted-foreground")}>{cell.minutes}분</span>}
       {cell.hasAction && <span className="absolute right-0 top-0 size-0 border-6 border-transparent border-t-teal border-r-teal" aria-label="조치 기록 있음" />}
-      {cell.hasAlert && <span className="absolute bottom-0.5 right-0.5 size-1.5 rounded-full bg-level-risk" aria-label="알림 발생" />}
+      {cell.hasAlert && <span className="absolute bottom-0.5 right-0.5 size-1.5 rounded-full bg-foreground" aria-label="새로 나빠짐" />}
     </Button>
   );
 }

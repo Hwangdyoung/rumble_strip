@@ -61,7 +61,7 @@ export function AdminByStaff({
           <option value="">역할 전체</option>
           {STAFF_ROLES.map((r) => <option key={r} value={r}>{r}</option>)}
         </select>
-        {newCount > 0 && <span className="text-sm font-semibold text-level-risk">새 계정 {newCount}명: 담당 환자를 정해 주세요</span>}
+        {newCount > 0 && <span className="text-sm font-semibold text-level-caution-ink">새 계정 {newCount}명: 담당 환자를 정해 주세요</span>}
         <span className="ml-auto text-sm text-muted-foreground">{shown.length}/{rows.length}명 표시</span>
         <CreateStaffAccount disabled={busy} onCreated={onCreated} />
       </div>
@@ -97,7 +97,7 @@ export function AdminByStaff({
                       <span
                         className={cn(
                           "ml-1.5 rounded-full px-2 py-0.5 text-xs font-semibold",
-                          inv === "대기" ? "bg-muted text-muted-foreground" : "bg-level-risk-soft text-level-risk",
+                          inv === "대기" ? "bg-muted text-muted-foreground" : "bg-level-caution-soft text-level-caution-ink",
                         )}
                         title="아직 계정을 활성화하지 않았습니다"
                       >

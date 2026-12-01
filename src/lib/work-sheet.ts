@@ -9,12 +9,15 @@ export interface WorkSheetInput {
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 
+/** 인쇄용 단계 색 (화면 styles.css의 단계 색과 같은 계열). 정상은 띠 없음 */
+const STRIP: Record<string, string> = { 정상: "#cdd6dd", 주의: "#d9a520", "이탈 위험": "#d9662a", 치료이탈: "#8a2a22" };
+
 export function buildWorkSheetHtml(d: WorkSheetInput): string {
   const printed = (d.printedAt ?? new Date()).toLocaleString("ko-KR", { year: "numeric", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit" });
   const body = d.rows.length
     ? d.rows
         .map(
-          (r, i) => `<tr><td class="c">${i + 1}</td><td class="box">☐</td><td><b>${esc(r.patient)}</b>${r.badges.length ? `<div class="sub">${r.badges.map(esc).join(" · ")}</div>` : ""}</td><td>${esc(r.level)}</td><td>${esc(r.reason)}</td><td>${esc(r.status)}</td><td>${esc(r.contact)}</td><td class="memo"></td></tr>`,
+          (r, i) => `<tr><td class="c">${i + 1}</td><td class="box">☐</td><td class="pt" style="border-left-color:${STRIP[r.level] ?? "#cdd6dd"}"><b>${esc(r.patient)}</b>${r.badges.length ? `<div class="sub">${r.badges.map(esc).join(" · ")}</div>` : ""}</td><td>${esc(r.level)}</td><td>${esc(r.reason)}</td><td>${esc(r.status)}</td><td>${esc(r.contact)}</td><td class="memo"></td></tr>`,
         )
         .join("")
     : `<tr><td colspan="8" class="empty">오늘 연락할 환자가 없습니다.</td></tr>`;
@@ -35,6 +38,8 @@ th{background:#f1f5f8;font-weight:600;font-size:12px}
 td.c{width:28px;text-align:center;color:#5a6670}
 td.box{width:28px;text-align:center;font-size:16px}
 td.memo{width:28%}
+/* 방지턱 띠: 화면 목록과 같은 단계 표시를 인쇄에도 (끊어진 왼쪽 선) */
+td.pt{border-left-width:4px;border-left-style:dashed}
 .sub{font-size:11px;color:#5a6670;margin-top:2px}
 .late{color:#b4410f;font-weight:700}
 .empty{text-align:center;color:#5a6670;padding:14px}

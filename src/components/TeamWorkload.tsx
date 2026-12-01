@@ -41,7 +41,7 @@ export function TeamWorkload({ myId }: { myId: string | null }) {
                   {r.staffId === myId && <span className="ml-1 text-xs text-muted-foreground">· 나</span>}
                 </td>
                 <td className="px-3 py-2 text-right tabular-nums">{r.patients}</td>
-                <td className={cn("px-3 py-2 text-right tabular-nums", r.newWorse > 0 && "font-semibold text-level-risk")}>{r.newWorse}</td>
+                <td className={cn("px-3 py-2 text-right tabular-nums", r.newWorse > 0 && "font-semibold text-foreground")}>{r.newWorse}</td>
                 <td className="px-3 py-2 text-right tabular-nums">{r.followDue}</td>
                 <td className="px-4 py-2 text-right font-semibold tabular-nums">{r.todo}</td>
               </tr>

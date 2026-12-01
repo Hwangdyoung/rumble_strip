@@ -3,7 +3,7 @@ import { fallback, zodValidator } from "@tanstack/zod-adapter";
 import { z } from "zod";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { ArrowRightLeft, Printer } from "lucide-react";
+import { ArrowRightLeft, ArrowUpRight, Printer } from "lucide-react";
 import { contactListQuery, counselorBoardQuery, myStaffQuery, patientsOverviewQuery, staffListQuery } from "@/lib/queries";
 import { canSeeClinical } from "@/lib/roles";
 import { buildContactList, contactSummary, matchFilter, type ContactFilter } from "@/lib/contact-list";
@@ -131,7 +131,7 @@ function Dashboard() {
     <div className={cn("dashboard-split", displayedId && "has-detail")} data-open={split}>
       <div className="min-w-0 space-y-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h1 className="text-2xl font-bold">오늘 연락할 환자 {byTab.today.length}명</h1>
+          <h1 className="text-2xl font-semibold">오늘 연락할 환자 {byTab.today.length}명</h1>
           {clinical && <DailyCheckStatus inline />}
         </div>
 
@@ -152,8 +152,11 @@ function Dashboard() {
                   on && "bg-secondary hover:bg-secondary",
                 )}
               >
-                <span className="block text-sm text-muted-foreground">{k.label}</span>
-                <span className={cn("mt-0.5 block text-[1.75rem] font-bold leading-tight tabular-nums", k.danger && n > 0 && "text-level-risk")}>{n}</span>
+                <span className="flex items-center gap-1 text-sm text-muted-foreground">
+                  {k.id === "new" && <ArrowUpRight className="size-3.5" aria-hidden />}
+                  {k.label}
+                </span>
+                <span className={cn("mt-0.5 block text-[1.75rem] font-semibold leading-tight tabular-nums", k.id === "unassigned" && n > 0 && "text-level-caution-ink")}>{n}</span>
                 {on && <span aria-hidden className="absolute inset-x-0 bottom-0 h-0.5 bg-primary" />}
               </button>
             );

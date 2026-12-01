@@ -115,9 +115,9 @@ function Simulator() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight sm:text-[1.75rem]">시뮬레이터 · 위험 점수 미리보기</h1>
+        <h1 className="text-2xl font-semibold tracking-tight sm:text-[1.75rem]">시뮬레이터 · 위험 점수 미리보기</h1>
         <p className="mt-1 text-muted-foreground">앞으로 이렇게 되면 위험 점수와 단계가 어떻게 바뀌는지 미리 봅니다.</p>
-        <p className="mt-2 flex items-center gap-2 rounded-lg bg-muted px-3 py-2 text-sm">
+        <p className="mt-2 flex items-center gap-1.5 text-sm text-muted-foreground">
           <Info className="size-4 shrink-0" /> 가정일 뿐 저장되지 않습니다. 대시보드, 환자 기록, 알림은 바뀌지 않습니다.
         </p>
       </div>
@@ -147,7 +147,8 @@ function Simulator() {
             </div>
           </div>
 
-          <div className="rounded-lg border p-4">
+          {/* 상자 안에 상자를 두지 않고 윗선으로 묶음을 나눈다 */}
+          <div className="border-t pt-5">
             <p className="font-semibold">하루 플레이 추가</p>
             <div className="mt-3 grid grid-cols-3 gap-3">
               <div className="space-y-1">
@@ -168,7 +169,7 @@ function Simulator() {
             </Button>
           </div>
 
-          <div className="rounded-lg border p-4">
+          <div className="border-t pt-5">
             <p className="font-semibold">미접속 추가</p>
             <div className="mt-3 flex gap-2">
               <Input type="number" min={1} max={28} value={gapDays} onChange={(e) => setGapDays(Number(e.target.value))} className="h-11 w-24 text-base" aria-label="미접속 일수" />
@@ -178,7 +179,7 @@ function Simulator() {
             </div>
           </div>
 
-          <div>
+          <div className="border-t pt-5">
             <div className="flex items-center justify-between">
               <p className="font-semibold">가정 순서</p>
               <Button variant="ghost" size="sm" disabled={steps.length === 0} onClick={() => setSteps([])}>
@@ -188,9 +189,9 @@ function Simulator() {
             {sim.rows.length === 0 ? (
               <p className="mt-2 text-sm text-muted-foreground">위에서 플레이나 미접속을 추가하면 순서대로 쌓입니다.</p>
             ) : (
-              <ol className="mt-2 space-y-1">
+              <ol className="mt-2 divide-y border-y">
                 {sim.rows.map((r, i) => (
-                  <li key={r.id} className="flex items-center justify-between gap-2 rounded-lg bg-muted px-3 py-2 text-sm">
+                  <li key={r.id} className="flex items-center justify-between gap-2 py-1.5 text-sm">
                     <span>{i + 1}. {r.label}</span>
                     <Button variant="ghost" size="icon" className="size-7" aria-label={`${i + 1}번 가정 빼기`} onClick={() => setSteps((s) => s.filter((x) => x.id !== r.id))}>
                       <Trash2 className="size-4" />
@@ -203,15 +204,15 @@ function Simulator() {
         </section>
 
         <section className="rounded-xl border bg-card p-5">
-          <h2 className="text-lg font-bold">변화 미리보기</h2>
+          <h2 className="text-lg font-semibold">변화 미리보기</h2>
           {!current ? (
             <p className="mt-4 text-muted-foreground">{detail.isError ? "환자 기록을 불러오지 못했습니다." : "환자 기록을 불러오는 중…"}</p>
           ) : !after ? (
             <div className="mt-4 space-y-3">
               <p className="text-muted-foreground">가정을 추가하면 지금 → 가정 후 비교가 여기에 표시됩니다.</p>
-              <div className="flex items-center gap-3 rounded-xl bg-muted p-4">
+              <div className="flex items-center gap-3 border-y py-4">
                 <span className="text-muted-foreground">지금</span>
-                <span className="text-3xl font-bold tabular-nums">{current.score}</span>
+                <span className="text-3xl font-semibold tabular-nums">{current.score}</span>
                 <LevelBadge level={current.level} />
               </div>
             </div>
@@ -227,15 +228,15 @@ function Simulator() {
                 점수 {after.score - current.score >= 0 ? "+" : ""}{after.score - current.score}점
               </p>
               {after.cause && <p className="text-sm">추정 원인: <span className="font-semibold">{after.cause}</span></p>}
-              <ul className="space-y-1 rounded-xl bg-muted p-3 text-sm">
+              <ul className="divide-y border-y text-sm">
                 {after.breakdown.map((b) => (
-                  <li key={b.key} className={b.points === 0 ? "flex justify-between text-muted-foreground" : "flex justify-between"}>
+                  <li key={b.key} className={b.points === 0 ? "flex justify-between py-1.5 text-muted-foreground" : "flex justify-between py-1.5"}>
                     <span>{b.label} ({b.detail})</span>
                     <span className="font-semibold tabular-nums">{b.points}점</span>
                   </li>
                 ))}
                 {after.adjustment && (
-                  <li className="flex justify-between">
+                  <li className="flex justify-between py-1.5">
                     <span>단계 구간 보정 ({after.adjustment.reason})</span>
                     <span className="font-semibold tabular-nums">{after.adjustment.points > 0 ? "+" : ""}{after.adjustment.points}점</span>
                   </li>
@@ -245,7 +246,7 @@ function Simulator() {
                 {after.reasons.slice(0, 4).map((r) => <li key={r} className="text-muted-foreground">· {r}</li>)}
               </ul>
               {wouldAlert && (
-                <p className="flex items-center gap-2 rounded-lg bg-level-risk-soft px-3 py-2 text-level-risk">
+                <p className="flex items-center gap-2 border-l-2 border-level-risk pl-3 text-foreground">
                   <BellRing className="size-4 shrink-0" /> 이렇게 되면 매일 점검에서 알림 대상이 됩니다. 미리보기라 실제 알림은 만들어지지 않습니다.
                 </p>
               )}
@@ -264,9 +265,9 @@ function Simulator() {
 
 function ScoreBox({ title, r }: { title: string; r: RiskResult }) {
   return (
-    <div className="rounded-xl bg-muted p-4 text-center">
+    <div className="rounded-lg border p-4 text-center">
       <div className="text-sm text-muted-foreground">{title}</div>
-      <div className="my-1 text-4xl font-bold tabular-nums">{r.score}</div>
+      <div className="my-1 text-4xl font-semibold tabular-nums">{r.score}</div>
       <LevelBadge level={r.level} />
     </div>
   );

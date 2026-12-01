@@ -1,3 +1,4 @@
+import { NewWorseMark } from "@/components/LevelBadge";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRightLeft, BellRing, MessageSquareText, Phone, StickyNote } from "lucide-react";
 import { AlertOutcomePicker } from "@/components/AlertOutcome";
@@ -45,14 +46,14 @@ export function ContactHistory({
       {items.map((it) => (
         <li key={`${it.kind}-${it.kind === "handoff" ? it.h.id : it.a.id}`} className="flex gap-3">
           <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground" aria-hidden>
-            {it.kind === "alert" ? <BellRing className="size-4 text-level-risk" /> : it.kind === "handoff" ? <ArrowRightLeft className="size-4" /> : it.a.action_type === "문자" ? <MessageSquareText className="size-4" /> : it.a.action_type === "전화 상담" ? <Phone className="size-4" /> : <StickyNote className="size-4" />}
+            {it.kind === "alert" ? <BellRing className="size-4" /> : it.kind === "handoff" ? <ArrowRightLeft className="size-4" /> : it.a.action_type === "문자" ? <MessageSquareText className="size-4" /> : it.a.action_type === "전화 상담" ? <Phone className="size-4" /> : <StickyNote className="size-4" />}
           </span>
           <div className="min-w-0 flex-1 space-y-1.5 border-b pb-3">
             <p className="text-xs text-muted-foreground">{when(it.at)}</p>
             {it.kind === "alert" && (
               <>
                 <p>
-                  <span className="mr-1.5 rounded-full bg-level-risk-soft px-2 py-0.5 text-xs font-semibold text-level-risk">새로 나빠짐</span>
+                  <NewWorseMark className="mr-1.5 align-[1px]" />
                   {it.a.message}
                 </p>
                 <AlertOutcomePicker

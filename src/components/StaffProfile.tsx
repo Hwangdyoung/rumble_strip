@@ -137,9 +137,9 @@ export function PasswordChangeForm() {
       <div className="space-y-1.5">
         <Label htmlFor="pw-confirm">새 비밀번호 확인</Label>
         <Input id="pw-confirm" type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} className="h-11" aria-invalid={mismatch} />
-        {mismatch && <p className="text-sm text-level-risk">새 비밀번호가 서로 다릅니다.</p>}
+        {mismatch && <p className="text-sm text-destructive">새 비밀번호가 서로 다릅니다.</p>}
       </div>
-      {error && <p className="rounded-lg bg-level-risk-soft px-3 py-2 text-sm text-level-risk">{error}</p>}
+      {error && <p className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p>}
       <div className="flex justify-end">
         <Button type="submit" variant="outline" className="h-11" disabled={!valid || saving}>
           {saving ? "바꾸는 중…" : "비밀번호 바꾸기"}

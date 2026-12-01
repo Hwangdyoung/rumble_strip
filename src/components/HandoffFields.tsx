@@ -44,7 +44,7 @@ export function ReceiverPicker({
               onClick={() => onChange(s.id)}
               className={cn(
                 "flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-md border bg-card px-3 py-2 text-left transition hover:bg-muted",
-                on && "border-primary bg-secondary ring-2 ring-primary",
+                on && "border-primary bg-primary/5 text-primary",
               )}
             >
               <span className="font-semibold">
@@ -92,7 +92,7 @@ export function ReasonNoteFields({
               role="radio"
               aria-checked={reason === r}
               onClick={() => onReason(r)}
-              className={cn("h-auto min-h-11 whitespace-normal px-2", reason === r && "border-primary bg-secondary ring-2 ring-primary")}
+              className={cn("h-auto min-h-11 whitespace-normal px-2", reason === r && "border-primary bg-primary/5 text-primary")}
             >
               {r}
             </Button>

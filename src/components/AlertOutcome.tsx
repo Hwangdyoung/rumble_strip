@@ -57,6 +57,7 @@ export function AlertOutcomePicker({
     <div className="space-y-2">
       <div className="flex flex-wrap items-center gap-1" role="group" aria-label="알림 결과">
         <span className={cn("mr-1 font-medium text-muted-foreground", compact ? "text-xs" : "text-sm")}>결과</span>
+        <div className="inline-flex overflow-hidden rounded-md border">
         {(limited ? (LIMITED_OUTCOMES as readonly AlertOutcome[]) : ALERT_OUTCOMES).map((o) => (
           <Button
             variant="outline"
@@ -66,14 +67,15 @@ export function AlertOutcomePicker({
             aria-pressed={current === o}
             onClick={() => m.mutate(withNote ? { outcome: o, note: memo } : { outcome: o })}
             className={cn(
-              "h-auto rounded-full border font-medium",
+              "h-auto rounded-none border-0 border-l font-medium shadow-none first:border-l-0",
               compact ? "px-2.5 py-1 text-xs" : "px-3 py-1.5 text-sm",
-              current === o ? cn(outcomeStyle[o], "border-transparent") : "text-muted-foreground hover:bg-muted",
+              current === o ? "bg-secondary font-semibold text-foreground hover:bg-secondary" : "text-muted-foreground hover:bg-muted",
             )}
           >
             {o}
           </Button>
         ))}
+        </div>
       </div>
       {suggestion && current === "미정" && (
         <p className={cn("rounded-lg bg-level-normal-soft px-3 py-2 text-level-normal", compact ? "text-xs" : "text-sm")}>
@@ -113,7 +115,7 @@ export function AlertOutcomeSummary({ embedded = false }: { embedded?: boolean }
   return (
     <section className={cn(!embedded && "rounded-xl border bg-card p-5")} aria-label="알림 결과">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        {!embedded && <h2 className="text-lg font-bold">알림 결과</h2>}
+        {!embedded && <h2 className="text-lg font-semibold">알림 결과</h2>}
         <p className="text-sm text-muted-foreground">
           {stats ? `결과 기록 ${stats.recorded}건 / 전체 알림 ${stats.total}건` : isPending ? "불러오는 중…" : ""}
         </p>
@@ -128,7 +130,7 @@ export function AlertOutcomeSummary({ embedded = false }: { embedded?: boolean }
             {(["회복", "이탈", "연락 불가"] as const).map((o) => (
               <div key={o} className={cn("rounded-xl p-3", outcomeStyle[o])}>
                 <div className="text-xs font-medium">{o}</div>
-                <div className="mt-1 text-xl font-bold tabular-nums">{pct(stats.rates[o])}</div>
+                <div className="mt-1 text-xl font-semibold tabular-nums">{pct(stats.rates[o])}</div>
                 <div className="text-xs tabular-nums">{stats.counts[o]}건</div>
               </div>
             ))}

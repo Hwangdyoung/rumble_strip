@@ -75,7 +75,7 @@ export function DemoEntry() {
               </Button>
             ))}
           </div>
-          {error && <p className="rounded-lg bg-level-risk-soft px-3 py-2 text-sm text-level-risk" role="alert">{error}</p>}
+          {error && <p className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive" role="alert">{error}</p>}
         </DialogContent>
       </Dialog>
     </>
@@ -99,12 +99,12 @@ export function DemoBanner() {
   }
 
   return (
-    <div className="bg-primary text-primary-foreground" role="status">
+    <div className="border-b bg-muted text-foreground" role="status">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-2 text-sm sm:px-6">
         <p>
           <b>{me.staff.role}로 둘러보는 중입니다.</b> 가상 환자 데이터이며, 남긴 기록은 정해진 때 처음 상태로 돌아갑니다.
         </p>
-        <Button type="button" size="sm" variant="secondary" onClick={leave} className="h-8">
+        <Button type="button" size="sm" variant="outline" onClick={leave} className="h-8 bg-card">
           <LogOut className="size-4" aria-hidden /> 나가기
         </Button>
       </div>

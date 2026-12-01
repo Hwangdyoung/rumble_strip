@@ -52,7 +52,7 @@ export function AdminByPatient({
         <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="환자 이름 찾기" aria-label="환자 이름 찾기" className="h-10 w-56" />
         <label className="flex items-center gap-2 text-sm">
           <Checkbox checked={unassignedOnly} onCheckedChange={(v) => setUnassignedOnly(v === true)} aria-label="담당 미배정만 보기" />
-          담당 미배정만 <span className={cn("tabular-nums", unassigned > 0 && "font-semibold text-level-risk")}>({unassigned}명)</span>
+          담당 미배정만 <span className={cn("tabular-nums", unassigned > 0 && "font-semibold text-level-caution-ink")}>({unassigned}명)</span>
         </label>
         <span className="ml-auto text-sm text-muted-foreground">{shown.length}/{rows.length}명 표시</span>
       </div>
@@ -124,7 +124,7 @@ export function AdminByPatient({
                       value={p.contactId ?? ""}
                       disabled={busy}
                       onChange={(e) => onContact(p.id, e.target.value || null)}
-                      className={cn("h-8 w-44 max-w-full truncate rounded-md border border-input bg-card px-2", !p.contactId && "text-level-risk")}
+                      className={cn("h-8 w-44 max-w-full truncate rounded-md border border-input bg-card px-2", !p.contactId && "text-level-caution-ink")}
                       aria-label={`${p.name} 연락 담당`}
                     >
                       <option value="">없음</option>
@@ -159,7 +159,7 @@ function PatientStaffLines({
   busy: boolean;
   onUnlink: (staffId: string) => void;
 }) {
-  if (row.staff.length === 0) return <p className="text-xs font-semibold text-level-risk">담당 미배정</p>;
+  if (row.staff.length === 0) return <p className="text-xs font-semibold text-level-caution-ink">담당 미배정</p>;
   const { groups, hidden } = staffByRole(row.staff, open ? undefined : SHOW_LIMIT);
   return (
     <div className="space-y-0.5">

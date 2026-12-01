@@ -1,4 +1,4 @@
-import { LevelBadge, levelStyles } from "@/components/LevelBadge";
+import { LevelBadge, levelStyles, NewWorseMark } from "@/components/LevelBadge";
 import type { ContactRow, ContactStatus } from "@/lib/contact-list";
 import { cn } from "@/lib/utils";
 import { Clock } from "lucide-react";
@@ -79,7 +79,7 @@ export function ContactList({
             <span className="min-w-0">
               <span className="flex flex-wrap items-center gap-1.5">
                 <span className="font-semibold">{r.name}</span>
-                {r.newWorseAt && <span className="rounded-full border border-level-risk/40 px-2 py-px text-[0.8rem] font-semibold text-level-risk">새로 나빠짐</span>}
+                {r.newWorseAt && <NewWorseMark />}
                 {r.followDue && (
                   <span className="inline-flex items-center gap-1 text-[0.8rem] font-medium text-muted-foreground">
                     <Clock className="size-3.5" aria-hidden />

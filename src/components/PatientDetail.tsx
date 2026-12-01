@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ChevronLeft, ChevronRight, Plus } from "lucide-react";
-import { Area, AreaChart, Bar, BarChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Area, AreaChart, Bar, BarChart, CartesianGrid, ReferenceArea, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { completeFollowUps, createFollowUp, myStaffQuery, patientDetailQuery, recordContact, staffListQuery } from "@/lib/queries";
@@ -15,7 +15,7 @@ import { ResponseGuide } from "@/components/ResponseGuide";
 import { ACTION_MEMO_TEMPLATE, buildGuide } from "@/lib/response-guide";
 import { defaultFollowUpDate } from "@/lib/follow-up";
 import { Input } from "@/components/ui/input";
-import { CauseBadge, LevelBadge } from "@/components/LevelBadge";
+import { LevelBadge, levelStyles } from "@/components/LevelBadge";
 import { PlayCalendar } from "@/components/PlayCalendar";
 import { PatientContact } from "@/components/PatientContact";
 import { ContactHistory } from "@/components/ContactHistory";
@@ -46,7 +46,7 @@ let lastTab: TabId = "guide";
 function Card({ title, children, className }: { title: string; children: React.ReactNode; className?: string }) {
   return (
     <section className={cn("min-w-0 border-t pt-5", className)}>
-      <h2 className="mb-4 text-base font-bold">{title}</h2>
+      <h2 className="mb-4 text-base font-semibold">{title}</h2>
       {children}
     </section>
   );
@@ -180,9 +180,11 @@ function PatientDetailContent({
         <div className={cn("flex flex-col gap-4", !panel && "sm:flex-row sm:items-start sm:justify-between")}>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-2xl font-bold tracking-tight sm:text-[1.75rem]">{patient.name}</h1>
+              {/* 방지턱 띠: 목록 줄과 같은 표시를 이름 옆에도 */}
+              <span aria-hidden className={cn("rumble-strip h-7 w-1 rounded-full", levelStyles[risk.level].strip)} />
+              <h1 className="text-2xl font-semibold tracking-tight sm:text-[1.75rem]">{patient.name}</h1>
               <LevelBadge level={risk.level} />
-              <span className="text-lg font-bold tabular-nums">{risk.score}<span className="text-sm font-normal text-muted-foreground">점</span></span>
+              <span className="text-lg font-semibold tabular-nums">{risk.score}<span className="text-sm font-normal text-muted-foreground">점</span></span>
             </div>
             <p className="mt-1 font-medium">{risk.reasons[0]}</p>
             <p className="mt-0.5 text-sm text-muted-foreground">
@@ -280,7 +282,7 @@ function PatientDetailContent({
           <>
       {/* 요약은 참고용이라 화려하게 꾸미지 않는다: 반짝이 아이콘·색 배경 없이 왼쪽 선과 출처 표시만 */}
       <section className="border-l-2 border-primary pl-4">
-        <h2 className="mb-2 text-base font-bold">경과 요약</h2>
+        <h2 className="mb-2 text-base font-semibold">경과 요약</h2>
         {/* AI 요약 텍스트: 로딩 중 / 성공 / 실패(폴백) */}
         {aiSummaryQuery.isPending ? (
           <p className="text-lg text-muted-foreground" role="status">요약을 만드는 중…</p>
@@ -301,16 +303,16 @@ function PatientDetailContent({
             <p className="mb-1.5 text-xs font-medium text-muted-foreground">
             {aiSummaryQuery.isError ? "요약에 쓰인 수치" : "AI에 전달한 수치"}
             </p>
-            <ul className="flex flex-wrap gap-1.5" aria-label="요약 근거 수치">
+            <ul className="flex flex-wrap gap-x-2 gap-y-0.5" aria-label="요약 근거 수치">
             {(aiSummaryQuery.isError ? summaryEvidence(risk).map((e) => e.chip) : aiInputChips(aiInput)).map((c) => (
-              <li key={c} className="rounded-md bg-muted px-2 py-0.5 text-xs font-medium tabular-nums">{c}</li>
+              <li key={c} className="text-sm tabular-nums text-foreground after:ml-2 after:text-muted-foreground after:content-['·'] last:after:content-none">{c}</li>
             ))}
             </ul>
           </div>
         )}
         {risk.cause && (
           <div className="mt-3 flex flex-wrap items-center gap-2 text-base">
-            <span className="font-semibold">추정 원인</span> <CauseBadge cause={risk.cause} />
+            <span className="font-semibold">추정 원인</span> <span className="font-semibold text-foreground">{risk.cause}</span>
             <span className="text-muted-foreground">· 권장 조치: {CAUSE_ACTION[risk.cause]} 연락 순서와 문장은 '연락 도우미' 탭에 있습니다.</span>
           </div>
         )}
@@ -362,6 +364,10 @@ function PatientDetailContent({
                 <CartesianGrid stroke="var(--border)" vertical={false} />
                 <XAxis dataKey="date" tick={{ fontSize: 12, fill: "var(--muted-foreground)" }} interval="preserveStartEnd" minTickGap={20} />
                 <YAxis domain={[0, 100]} tick={{ fontSize: 12, fill: "var(--muted-foreground)" }} />
+                {/* 단계 구간을 차선처럼 옅은 띠로 깐다 (이 화면의 '순간': 점수가 어느 차선에 있는지 바로 보이게) */}
+                <ReferenceArea y1={RISK_CONFIG.bands["주의"][0]} y2={RISK_CONFIG.bands["이탈 위험"][0]} fill="var(--level-caution)" fillOpacity={0.08} stroke="none" />
+                <ReferenceArea y1={RISK_CONFIG.bands["이탈 위험"][0]} y2={RISK_CONFIG.bands["치료이탈"][0]} fill="var(--level-risk)" fillOpacity={0.08} stroke="none" />
+                <ReferenceArea y1={RISK_CONFIG.bands["치료이탈"][0]} y2={100} fill="var(--level-dropout)" fillOpacity={0.08} stroke="none" />
                 {/* 기준선에 단계 이름을 붙인다 (선만 있으면 무슨 선인지 모름) */}
                 <ReferenceLine y={RISK_CONFIG.bands["주의"][0]} stroke="var(--level-caution)" strokeDasharray="4 4" label={{ value: "주의", position: "insideBottomLeft", fill: "var(--muted-foreground)", fontSize: 12 }} />
                 <ReferenceLine y={RISK_CONFIG.bands["이탈 위험"][0]} stroke="var(--level-risk)" strokeDasharray="4 4" label={{ value: "이탈 위험", position: "insideBottomLeft", fill: "var(--muted-foreground)", fontSize: 12 }} />
@@ -371,7 +377,22 @@ function PatientDetailContent({
                 ))}
                 <Tooltip contentStyle={TOOLTIP_STYLE} labelStyle={{ color: "var(--muted-foreground)" }} formatter={(v: number, _n, item) => [`${v}점 (${item.payload.level})`, "위험 점수"]} />
                 {/* 날짜별 점수라 직선으로 잇는다 (곡선은 날짜 사이에 없는 오르내림을 그림) */}
-                <Area type="linear" dataKey="score" stroke="var(--primary)" strokeWidth={2} fill="var(--primary)" fillOpacity={0.07} dot={false} activeDot={{ r: 4 }} />
+                <Area
+                  type="linear"
+                  dataKey="score"
+                  stroke="var(--primary)"
+                  strokeWidth={2}
+                  fill="none"
+                  // 오늘(마지막 날) 점만 또렷하게
+                  dot={(p: { cx?: number; cy?: number; index?: number }) =>
+                    p.index === history.length - 1 && p.cx != null && p.cy != null ? (
+                      <circle key="today" cx={p.cx} cy={p.cy} r={5} fill="var(--primary)" stroke="var(--card)" strokeWidth={2} />
+                    ) : (
+                      <g key={`d${p.index}`} />
+                    )
+                  }
+                  activeDot={{ r: 4 }}
+                />
               </AreaChart>
             </ResponsiveContainer>
           </div>
@@ -483,8 +504,8 @@ function ScoreComposition({ risk }: { risk: RiskResult }) {
           </tbody>
           <tfoot>
             <tr>
-              <th scope="row" colSpan={2} className="pt-2 text-left font-bold">합계 (위험 점수)</th>
-              <td className="pt-2 text-right text-base font-bold tabular-nums">{risk.score}점</td>
+              <th scope="row" colSpan={2} className="pt-2 text-left font-semibold">합계 (위험 점수)</th>
+              <td className="pt-2 text-right text-base font-semibold tabular-nums">{risk.score}점</td>
             </tr>
           </tfoot>
         </table>
@@ -524,8 +545,8 @@ export function FollowUpList({ patientId, items }: { patientId: string; items: A
         <li key={f.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border px-4 py-2.5">
           <span>
             <span className="font-semibold">다음 연락 예정 {Number(f.due_date.slice(5, 7))}월 {Number(f.due_date.slice(8))}일</span>
-            {f.due_date < today && <span className="ml-2 rounded-full bg-level-risk-soft px-1.5 py-0.5 text-xs font-semibold text-level-risk">지남</span>}
-            {f.due_date === today && <span className="ml-2 rounded-full bg-level-caution-soft px-1.5 py-0.5 text-xs font-semibold text-level-caution-ink">오늘</span>}
+            {f.due_date < today && <span className="ml-2 text-sm font-semibold text-level-caution-ink">지남</span>}
+            {f.due_date === today && <span className="ml-2 text-sm font-semibold text-level-caution-ink">오늘</span>}
             <span className="ml-2 text-sm text-muted-foreground">{staff.find((s) => s.id === f.assignee_id)?.name ?? "담당 미정"}</span>
           </span>
           <Button variant="outline" size="sm" disabled={m.isPending} onClick={() => m.mutate(f.id)}>완료</Button>
@@ -539,7 +560,7 @@ function Stat({ label, value, hint }: { label: string; value: string; hint?: str
   return (
     <div className="border-l pl-3">
       <div className="text-sm text-muted-foreground">{label}</div>
-      <div className="mt-1 text-xl font-bold tabular-nums">{value}</div>
+      <div className="mt-1 text-xl font-semibold tabular-nums">{value}</div>
       {hint && <div className="text-xs text-muted-foreground">{hint}</div>}
     </div>
   );
@@ -636,7 +657,7 @@ export function ActionDialog({
                   onClick={() => setType(t)}
                   className={cn(
                     "h-auto flex-1 rounded-xl border px-3 py-3 font-medium transition",
-                    type === t ? "border-primary bg-secondary text-secondary-foreground ring-2 ring-primary" : "hover:bg-muted",
+                    type === t ? "border-primary bg-primary/5 text-primary" : "hover:bg-muted",
                   )}
                 >
                   {t}

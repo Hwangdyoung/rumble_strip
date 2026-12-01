@@ -4,7 +4,7 @@ import { useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import { counselorPatientQuery } from "@/lib/queries";
 import { ACTION_MEMO_TEMPLATE } from "@/lib/response-guide";
-import { LevelBadge } from "@/components/LevelBadge";
+import { LevelBadge, levelStyles } from "@/components/LevelBadge";
 import { ResponseGuide } from "@/components/ResponseGuide";
 import { PatientContact } from "@/components/PatientContact";
 import { ContactHistory } from "@/components/ContactHistory";
@@ -65,7 +65,8 @@ export function CounselorPatientDetail({ id, panel = false }: { id: string; pane
         <div className={cn("flex flex-col gap-4", !panel && "sm:flex-row sm:items-start sm:justify-between")}>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-2xl font-bold tracking-tight sm:text-[1.75rem]">{patient.name}</h1>
+              <span aria-hidden className={cn("rumble-strip h-7 w-1 rounded-full", levelStyles[level].strip)} />
+              <h1 className="text-2xl font-semibold tracking-tight sm:text-[1.75rem]">{patient.name}</h1>
               <LevelBadge level={level} />
             </div>
             {reasons[0] && <p className="mt-1 font-medium">{reasons[0]}</p>}
@@ -123,7 +124,7 @@ export function CounselorPatientDetail({ id, panel = false }: { id: string; pane
         {tab === "guide" && <ResponseGuide guide={guide} sheet={sheet} normal={level === "정상"} onRecord={openActionWith} />}
         {tab === "calendar" && (
           <section>
-            <h2 className="mb-4 text-base font-bold">접속 캘린더</h2>
+            <h2 className="mb-4 text-base font-semibold">접속 캘린더</h2>
             <AttendanceCalendar
               startDate={patient.prescription_start_date}
               weeks={patient.prescription_weeks}
@@ -134,7 +135,7 @@ export function CounselorPatientDetail({ id, panel = false }: { id: string; pane
         )}
         {tab === "history" && (
           <section>
-            <h2 className="mb-4 text-base font-bold">연락 이력</h2>
+            <h2 className="mb-4 text-base font-semibold">연락 이력</h2>
             <FollowUpList patientId={patient.id} items={followUps} />
             <ContactHistory patientId={patient.id} alerts={alerts} actions={actions} logs={[]} limited />
           </section>

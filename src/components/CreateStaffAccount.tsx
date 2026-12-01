@@ -100,7 +100,7 @@ export function CreateStaffAccount({ disabled, onCreated }: { disabled?: boolean
                       role="radio"
                       aria-checked={role === r}
                       onClick={() => setRole(r)}
-                      className={role === r ? "border-primary bg-secondary ring-2 ring-primary" : ""}
+                      className={role === r ? "border-primary bg-primary/5 text-primary" : ""}
                     >
                       {r}
                     </Button>
@@ -112,7 +112,7 @@ export function CreateStaffAccount({ disabled, onCreated }: { disabled?: boolean
                 계정을 만들면 초대 코드가 발급됩니다. 비밀번호는 초대받은 분이 직접 설정합니다.
               </p>
               {errors.length > 0 && (
-                <ul className="space-y-1 rounded-lg bg-level-risk-soft px-3 py-2 text-sm text-level-risk" role="alert">
+                <ul className="space-y-1 rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive" role="alert">
                   {errors.map((er) => <li key={er}>{er}</li>)}
                 </ul>
               )}
@@ -235,7 +235,7 @@ export function ReissueSetupCode({ staffId, name, disabled, onDone }: { staffId:
                   재발급하면 <b>기존 비밀번호와 이전 코드는 더 이상 사용할 수 없습니다.</b>
                 </DialogDescription>
               </DialogHeader>
-              {error && <p className="rounded-lg bg-level-risk-soft px-3 py-2 text-sm text-level-risk" role="alert">{error}</p>}
+              {error && <p className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive" role="alert">{error}</p>}
               <DialogFooter className="gap-2">
                 <Button type="button" variant="outline" disabled={m.isPending} onClick={() => setOpen(false)}>취소</Button>
                 <Button type="button" disabled={m.isPending} onClick={() => m.mutate()}>{m.isPending ? "재발급 중…" : "재발급"}</Button>

@@ -104,7 +104,7 @@ export function BulkHandoffDialog({
           {links.isPending ? (
             <p className="text-sm text-muted-foreground" role="status">받을 수 있는 사람을 찾는 중…</p>
           ) : links.isError ? (
-            <p className="rounded-lg bg-level-risk-soft px-3 py-2 text-sm text-level-risk" role="alert">담당자 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</p>
+            <p className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive" role="alert">담당자 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</p>
           ) : options.length === 0 ? (
             <div className="space-y-2 rounded-lg bg-muted px-3 py-3 text-sm">
               <p className="font-semibold">넘길 수 있는 사람이 없습니다</p>

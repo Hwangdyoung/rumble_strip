@@ -49,7 +49,7 @@ function SettingsPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className={cn("text-2xl font-bold sm:text-3xl", section && "hidden md:block")}>설정</h1>
+      <h1 className={cn("text-2xl font-semibold sm:text-3xl", section && "hidden md:block")}>설정</h1>
       <div className="grid gap-6 md:grid-cols-[13rem_minmax(0,1fr)]">
         {/* 왼쪽 카테고리 (휴대폰에서는 카테고리를 고르기 전까지 목록만 보임) */}
         <nav aria-label="설정 카테고리" className={cn("md:block", section ? "hidden" : "block")}>
@@ -82,7 +82,7 @@ function SettingsPage() {
             <Link to="/settings" search={{}} className="-ml-2 rounded-md p-1 text-muted-foreground hover:bg-muted md:hidden" aria-label="설정 목록으로">
               <ChevronLeft className="size-5" />
             </Link>
-            <h2 className="text-xl font-bold">{meta.label}</h2>
+            <h2 className="text-xl font-semibold">{meta.label}</h2>
           </div>
           {current === "account" && <AccountSection />}
           {current === "display" && <DisplaySection />}
@@ -97,9 +97,10 @@ function SettingsPage() {
 
 function Block({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
   return (
-    <section className="space-y-4 rounded-xl border bg-card p-5">
+    // 같은 모양 카드를 반복하지 않고, 묶음끼리 윗선으로만 나눈다 (첫 묶음은 선 없음)
+    <section className="space-y-4 border-t pt-6 first:border-t-0 first:pt-0">
       <div>
-        <h3 className="font-bold">{title}</h3>
+        <h3 className="font-semibold">{title}</h3>
         {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
       </div>
       {children}
@@ -118,7 +119,7 @@ function Choice<T extends string>({ value, options, onChange, label }: { value: 
           role="radio"
           aria-checked={value === o.value}
           onClick={() => onChange(o.value)}
-          className={cn("h-10", value === o.value && "border-primary bg-secondary text-secondary-foreground ring-2 ring-primary")}
+          className={cn("h-10", value === o.value && "border-primary bg-primary/5 text-primary")}
         >
           {o.label}
         </Button>
@@ -204,7 +205,7 @@ function TextScaleControl({ value }: { value: number }) {
     <div className="space-y-4">
       <div className="flex items-center gap-3">
         <Button type="button" variant="outline" size="icon" className="size-10 shrink-0" aria-label="글자 작게" disabled={value <= TEXT_SCALE_MIN} onClick={() => set(value - TEXT_SCALE_STEP)}>
-          <span className="text-sm font-bold">가-</span>
+          <span className="text-sm font-semibold">가-</span>
         </Button>
         <Slider
           aria-label="글자 크기"
@@ -216,12 +217,12 @@ function TextScaleControl({ value }: { value: number }) {
           className="flex-1"
         />
         <Button type="button" variant="outline" size="icon" className="size-10 shrink-0" aria-label="글자 크게" disabled={value >= TEXT_SCALE_MAX} onClick={() => set(value + TEXT_SCALE_STEP)}>
-          <span className="text-base font-bold">가+</span>
+          <span className="text-base font-semibold">가+</span>
         </Button>
-        <span className="w-14 shrink-0 text-right text-lg font-bold tabular-nums">{value}%</span>
+        <span className="w-14 shrink-0 text-right text-lg font-semibold tabular-nums">{value}%</span>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="rounded-lg bg-muted px-3 py-2">미리보기: 이도윤 · 이탈 위험 79점 · 4일 연속 미접속</p>
+        <p className="rounded-lg border px-3 py-2">미리보기: 이도윤 · 이탈 위험 79점 · 4일 연속 미접속</p>
         <Button type="button" variant="ghost" size="sm" disabled={value === 100} onClick={() => set(100)}>기본값(100%)으로</Button>
       </div>
       <p className="text-xs text-muted-foreground">{TEXT_SCALE_MIN}~{TEXT_SCALE_MAX}%, {TEXT_SCALE_STEP}% 단위. 바꾸면 바로 적용됩니다.</p>
@@ -258,7 +259,7 @@ function AlertSettingsForm() {
       <div>
         <div className="flex items-center justify-between gap-3">
           <Label htmlFor="threshold" className="text-base">알림 기준 점수</Label>
-          <span className="text-xl font-bold tabular-nums">{threshold}점 이상</span>
+          <span className="text-xl font-semibold tabular-nums">{threshold}점 이상</span>
         </div>
         <Slider id="threshold" aria-label="알림 기준 점수" min={0} max={100} step={1} value={[threshold]} onValueChange={([v]) => setThreshold(v ?? 0)} className="mt-3" />
         <p className="mt-2 text-sm text-muted-foreground">
@@ -272,7 +273,7 @@ function AlertSettingsForm() {
         </div>
         <Button variant="outline" className="h-11" onClick={applyCapacity}>기준 자동 설정</Button>
       </div>
-      <p className="rounded-lg bg-muted px-3 py-2 text-sm">
+      <p className="text-sm">
         지금 기준이면 연락할 환자 <b className="tabular-nums">{targets.length}명</b>
         {targets.length > capacity ? ` · 처리 가능 인원보다 ${targets.length - capacity}명 많음` : ""}
       </p>
