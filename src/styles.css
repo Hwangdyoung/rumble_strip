@@ -91,8 +91,8 @@
   --secondary-foreground: oklch(0.32 0.07 220);
   --muted: oklch(0.965 0.008 230);
   --muted-foreground: oklch(0.5 0.025 245);
-  --accent: oklch(0.94 0.04 190);
-  --accent-foreground: oklch(0.35 0.08 195);
+  --accent: oklch(0.955 0.012 230);
+  --accent-foreground: oklch(0.3 0.05 235);
   --destructive: oklch(0.58 0.21 27);
   --destructive-foreground: oklch(0.99 0 0);
   --border: oklch(0.91 0.012 235);
@@ -140,8 +140,8 @@
   --secondary-foreground: oklch(0.9 0.03 210);
   --muted: oklch(0.26 0.018 240);
   --muted-foreground: oklch(0.72 0.02 235);
-  --accent: oklch(0.3 0.045 195);
-  --accent-foreground: oklch(0.9 0.05 190);
+  --accent: oklch(0.28 0.02 235);
+  --accent-foreground: oklch(0.92 0.02 230);
   --destructive: oklch(0.65 0.2 27);
   --destructive-foreground: oklch(0.99 0 0);
   --border: oklch(0.31 0.018 240);
@@ -185,6 +185,9 @@
     font-size: calc(17px * var(--text-scale, 1));
     letter-spacing: -0.01em;
     font-feature-settings: "tnum";
+    /* 한국어는 단어(어절) 단위로 줄바꿈 ("요."가 혼자 떨어지지 않게), 긴 영문·주소는 넘치지 않게 */
+    word-break: keep-all;
+    overflow-wrap: anywhere;
     -webkit-font-smoothing: antialiased;
   }
 }
