@@ -617,7 +617,8 @@ export function ActionDialog({
         if (nextDate) await createFollowUp({ patientId, alertId, dueDate: nextDate, assigneeId: u.user.id });
         return;
       }
-      const { data: open } = await supabase.from("alerts").select("id").eq("patient_id", patientId).neq("status", "조치완료").order("created_at", { ascending: false });
+      const { data: open, error: oe } = await supabase.from("alerts").select("id").eq("patient_id", patientId).neq("status", "조치완료").order("created_at", { ascending: false });
+      if (oe) throw oe; // 못 읽고 넘어가면 알림이 '처리 안 됨'으로 남는다
       const { error } = await supabase.from("actions").insert({ patient_id: patientId, action_type: type, memo, staff_id: u.user.id, alert_id: open?.[0]?.id ?? null });
       if (error) throw error;
       if (open?.length) {
