@@ -13,6 +13,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { isDemoEnabled } from "@/lib/demo";
 import { koreaNow } from "@/lib/daily-check";
+import { fetchAllRows } from "@/lib/fetch-all";
 import { toDateKey } from "@/lib/risk";
 import {
   checkGameLogin,
@@ -162,9 +163,13 @@ export const getGameProgress = createServerFn({ method: "POST" })
     const db = await admin();
     const pid = await patientIdFromToken(db, data.token);
     if (!pid) return null;
-    const { data: logs, error } = await db.from("play_logs").select("session_start, play_minutes").eq("patient_id", pid).order("session_start");
-    if (error) throw new Error(RETRY);
-    return { patient: await patientOf(db, pid), logs: logs ?? [] };
+    // 판마다 한 줄이라 1000줄(한 번에 받는 최대)을 넘을 수 있어 나눠 읽는다
+    const logs = await fetchAllRows((from, to) =>
+      db.from("play_logs").select("session_start, play_minutes").eq("patient_id", pid).order("session_start").order("id").range(from, to),
+    ).catch(() => {
+      throw new Error(RETRY);
+    });
+    return { patient: await patientOf(db, pid), logs };
   });
 
 export const saveGamePlay = createServerFn({ method: "POST" })

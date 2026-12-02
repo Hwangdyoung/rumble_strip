@@ -15,6 +15,7 @@ import { buildContactList, type ContactRow } from "@/lib/contact-list";
 import { toCounselorAlert, toCounselorRow, type CounselorAlert, type CounselorPatient } from "@/lib/counselor-view";
 import { koreaNow } from "@/lib/daily-check";
 import { buildGuide } from "@/lib/response-guide";
+import { fetchAllRows } from "@/lib/fetch-all";
 import { asOfFor, computeRisk, toDateKey, weeklySummary } from "@/lib/risk";
 import { counselorReasons } from "@/lib/roles";
 
@@ -44,29 +45,32 @@ export const fetchCounselorBoard = createServerFn({ method: "POST" })
     if (ids.length === 0) return [];
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const [logs, al, fu, ac, ps] = await Promise.all([
-      supabaseAdmin.from("play_logs").select("*").in("patient_id", ids),
-      supabaseAdmin.from("alerts").select(ALERT_COLS).in("patient_id", ids),
+    // 쌓이는 목록은 1000줄(한 번에 받는 최대)을 넘을 수 있어 나눠 읽는다
+    const [logs, alerts, fu, actions, ps] = await Promise.all([
+      fetchAllRows((from, to) => supabaseAdmin.from("play_logs").select("*").in("patient_id", ids).order("id").range(from, to)),
+      fetchAllRows((from, to) => supabaseAdmin.from("alerts").select(ALERT_COLS).in("patient_id", ids).order("id").range(from, to)),
       db.from("follow_ups").select("patient_id, due_date").is("done_at", null),
-      db.from("actions").select("patient_id, created_at").order("created_at", { ascending: false }),
+      fetchAllRows((from, to) =>
+        db.from("actions").select("patient_id, created_at").order("created_at", { ascending: false }).order("id").range(from, to),
+      ),
       db.from("patient_staff").select("patient_id, staff_id").eq("is_contact", true),
     ]);
-    for (const r of [logs, al, fu, ac, ps]) if (r.error) throw r.error;
+    for (const r of [fu, ps]) if (r.error) throw r.error;
 
     const now = koreaNow();
     const withRisk = (patients ?? []).map((p) => {
-      const own = (logs.data ?? []).filter((l) => l.patient_id === p.id);
+      const own = logs.filter((l) => l.patient_id === p.id);
       return { id: p.id, name: p.name, age: p.age, risk: computeRisk(p, own, asOfFor(own, now)) };
     });
     const lastActionAt: Record<string, string> = {};
-    for (const a of ac.data ?? []) if (!lastActionAt[a.patient_id]) lastActionAt[a.patient_id] = a.created_at;
+    for (const a of actions) if (!lastActionAt[a.patient_id]) lastActionAt[a.patient_id] = a.created_at;
     const contactOf: Record<string, string> = {};
     for (const c of ps.data ?? []) contactOf[c.patient_id] = c.staff_id;
 
     const rows = buildContactList({
       patients: withRisk,
       threshold: data.threshold,
-      alerts: al.data ?? [],
+      alerts,
       followUps: fu.data ?? [],
       lastActionAt,
       contactOf,
@@ -115,15 +119,16 @@ export const fetchCounselorPatient = createServerFn({ method: "POST" })
     if (!p) return null;
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const [logs, al, ac, fu] = await Promise.all([
-      supabaseAdmin.from("play_logs").select("*").eq("patient_id", p.id).order("session_start"),
+    const [own, al, ac, fu] = await Promise.all([
+      fetchAllRows((from, to) =>
+        supabaseAdmin.from("play_logs").select("*").eq("patient_id", p.id).order("session_start").order("id").range(from, to),
+      ),
       supabaseAdmin.from("alerts").select(ALERT_COLS).eq("patient_id", p.id).order("created_at", { ascending: false }),
       db.from("actions").select("id, action_type, memo, created_at, staff_id").eq("patient_id", p.id).order("created_at", { ascending: false }),
       db.from("follow_ups").select("id, due_date, assignee_id, note").eq("patient_id", p.id).is("done_at", null).order("due_date"),
     ]);
-    for (const r of [logs, al, ac, fu]) if (r.error) throw r.error;
+    for (const r of [al, ac, fu]) if (r.error) throw r.error;
 
-    const own = logs.data ?? [];
     const risk = computeRisk(p, own, asOfFor(own, koreaNow()));
     const weeks = weeklySummary(p, own);
     const alerts = (al.data ?? []).map((a) => toCounselorAlert(a, p.name));

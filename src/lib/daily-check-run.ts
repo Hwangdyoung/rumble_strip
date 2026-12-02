@@ -5,6 +5,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { planDailyCheck } from "./daily-check";
+import { fetchAllRows } from "./fetch-all";
 
 /**
  * 매일 점검: 처방 중인 환자의 오늘 점수를 마지막 점검과 비교해 저장하고, 나빠졌으면 알림을 만듭니다.
@@ -14,20 +15,22 @@ import { planDailyCheck } from "./daily-check";
  * now: 한국 시간 기준 '지금'(koreaNow). realNow: 실제 실행 시각(결과 표시용).
  */
 export async function runDailyCheckWith(client: SupabaseClient<Database>, now: Date, realNow: Date = new Date()) {
-  const [{ data: patients, error: e1 }, { data: logs, error: e2 }, { data: stored, error: e3 }] = await Promise.all([
+  // 플레이 기록·점수 기록은 쌓이면 1000줄(한 번에 받는 최대)을 넘어서 나눠 읽는다.
+  // 빠지면 '마지막 점수'를 잘못 잡아 알림이 잘못 생기거나 빠질 수 있다.
+  const [{ data: patients, error: e1 }, logs, stored] = await Promise.all([
     client.from("patients").select("*"),
-    client.from("play_logs").select("*"), // crashes·coins(SQL 013) 포함, 없는 DB에서도 에러 없게
-    client.from("risk_scores").select("patient_id, score, level, calculated_at, source, check_date"),
+    fetchAllRows((from, to) => client.from("play_logs").select("*").order("id").range(from, to)), // crashes·coins(SQL 013) 포함
+    fetchAllRows((from, to) =>
+      client.from("risk_scores").select("patient_id, score, level, calculated_at, source, check_date").order("id").range(from, to),
+    ),
   ]);
   if (e1) throw e1;
-  if (e2) throw e2;
-  if (e3) throw e3;
   // 연락 담당(환자당 1명): 새 알림을 자동 배정한다
   const { data: contacts, error: ce } = await client.from("patient_staff").select("patient_id, staff_id").eq("is_contact", true);
   if (ce) throw ce;
   const contactOf = new Map((contacts ?? []).map((c) => [c.patient_id, c.staff_id]));
 
-  const plan = planDailyCheck({ patients: patients ?? [], logs: logs ?? [], stored: stored ?? [], now });
+  const plan = planDailyCheck({ patients: patients ?? [], logs, stored, now });
 
   let saved = 0;
   let alerts = 0;

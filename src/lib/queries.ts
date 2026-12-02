@@ -6,18 +6,19 @@ import { runDailyCheckWith } from "./daily-check-run";
 import { suggestOutcome, type AlertOutcome } from "./alert-outcome";
 import type { Workload } from "./workload";
 import { inviteState, type InviteState } from "./setup-code";
+import { fetchAllRows } from "./fetch-all";
 import { fetchCounselorAlerts, fetchCounselorBoard, fetchCounselorPatient } from "./counselor-view.server";
 
 export const patientsOverviewQuery = () =>
   queryOptions({
     queryKey: ["patients-overview"],
     queryFn: async () => {
-      const [{ data: patients, error: e1 }, { data: logs, error: e2 }] = await Promise.all([
+      const [{ data: patients, error: e1 }, logs] = await Promise.all([
         supabase.from("patients").select("*").order("name"),
-        supabase.from("play_logs").select("*"), // crashes·coins(SQL 013)가 없는 DB에서도 에러 없게 "*"
+        // crashes·coins(SQL 013)가 없는 DB에서도 에러 없게 "*". 1000줄 넘어도 빠지지 않게 나눠 읽는다
+        fetchAllRows((from, to) => supabase.from("play_logs").select("*").order("id").range(from, to)),
       ]);
       if (e1) throw e1;
-      if (e2) throw e2;
       return (patients ?? [])
         .map((p) => {
           const own = (logs ?? []).filter((l) => l.patient_id === p.id);
@@ -31,15 +32,18 @@ export const patientDetailQuery = (id: string) =>
   queryOptions({
     queryKey: ["patient", id],
     queryFn: async () => {
-      const [p, logs, actions, alerts, follow] = await Promise.all([
+      const [p, logsAll, actions, alerts, follow] = await Promise.all([
         supabase.from("patients").select("*").eq("id", id).maybeSingle(),
-        supabase.from("play_logs").select("*").eq("patient_id", id).order("session_start"),
+        // 게임 환자는 판마다 한 줄이라 1000줄을 넘을 수 있어 나눠 읽는다
+        fetchAllRows((from, to) =>
+          supabase.from("play_logs").select("*").eq("patient_id", id).order("session_start").order("id").range(from, to),
+        ),
         supabase.from("actions").select("*").eq("patient_id", id).order("created_at", { ascending: false }),
         supabase.from("alerts").select("*").eq("patient_id", id).order("created_at", { ascending: false }),
         supabase.from("follow_ups").select("*").eq("patient_id", id).is("done_at", null).order("due_date"),
       ]);
-      for (const r of [p, logs, actions, alerts, follow]) if (r.error) throw r.error;
-      return { patient: p.data, logs: logs.data ?? [], actions: actions.data ?? [], alerts: alerts.data ?? [], followUps: follow.data ?? [] };
+      for (const r of [p, actions, alerts, follow]) if (r.error) throw r.error;
+      return { patient: p.data, logs: logsAll, actions: actions.data ?? [], alerts: alerts.data ?? [], followUps: follow.data ?? [] };
     },
   });
 
@@ -58,12 +62,16 @@ export const alertsQuery = () =>
       const pending = alerts.filter((a) => a.outcome === "미정");
       if (pending.length === 0) return alerts.map((a) => ({ ...a, suggestion: null }));
       const since = pending.reduce((min, a) => (a.created_at < min ? a.created_at : min), pending[0]!.created_at);
-      const { data: logs, error: le } = await supabase
-        .from("play_logs")
-        .select("patient_id, session_start, play_minutes")
-        .in("patient_id", [...new Set(pending.map((a) => a.patient_id))])
-        .gt("session_start", since);
-      if (le) throw le;
+      const pendingIds = [...new Set(pending.map((a) => a.patient_id))];
+      const logs = await fetchAllRows((from, to) =>
+        supabase
+          .from("play_logs")
+          .select("patient_id, session_start, play_minutes")
+          .in("patient_id", pendingIds)
+          .gt("session_start", since)
+          .order("id")
+          .range(from, to),
+      );
       return alerts.map((a) => ({
         ...a,
         suggestion:
@@ -78,9 +86,7 @@ export const alertOutcomesQuery = () =>
   queryOptions({
     queryKey: ["alerts", "outcomes"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("alerts").select("outcome, alert_level");
-      if (error) throw error;
-      return data ?? [];
+      return fetchAllRows((from, to) => supabase.from("alerts").select("outcome, alert_level").order("id").range(from, to));
     },
   });
 
@@ -289,12 +295,14 @@ export async function setPatientContact(patientId: string, staffId: string | nul
 
 /** 설정 → 데이터: 알림 결과 내보내기용 (볼 수 있는 환자의 알림 전체) */
 export async function fetchAlertExport() {
-  const { data, error } = await supabase
-    .from("alerts")
-    .select("created_at, alert_score, alert_level, status, outcome, outcome_at, outcome_note, resolved_at, patients(name), assignee:staff!alerts_assignee_id_fkey(name)")
-    .order("created_at");
-  if (error) throw error;
-  return data ?? [];
+  return fetchAllRows((from, to) =>
+    supabase
+      .from("alerts")
+      .select("created_at, alert_score, alert_level, status, outcome, outcome_at, outcome_note, resolved_at, patients(name), assignee:staff!alerts_assignee_id_fkey(name)")
+      .order("created_at")
+      .order("id")
+      .range(from, to),
+  );
 }
 
 // ─── 알림 넘기기·다음 연락 일정 ──────────────────────────────────────────────
@@ -439,18 +447,20 @@ export const contactListQuery = () =>
   queryOptions({
     queryKey: ["alerts", "contact-list"],
     queryFn: async () => {
-      const [al, fu, ac, ps] = await Promise.all([
-        supabase.from("alerts").select("id, patient_id, created_at, status, outcome, outcome_at"),
+      const [alerts, fu, actions, ps] = await Promise.all([
+        fetchAllRows((from, to) => supabase.from("alerts").select("id, patient_id, created_at, status, outcome, outcome_at").order("id").range(from, to)),
         supabase.from("follow_ups").select("patient_id, due_date").is("done_at", null),
-        supabase.from("actions").select("patient_id, created_at").order("created_at", { ascending: false }),
+        fetchAllRows((from, to) =>
+          supabase.from("actions").select("patient_id, created_at").order("created_at", { ascending: false }).order("id").range(from, to),
+        ),
         supabase.from("patient_staff").select("patient_id, staff_id").eq("is_contact", true),
       ]);
-      for (const r of [al, fu, ac, ps]) if (r.error) throw r.error;
+      for (const r of [fu, ps]) if (r.error) throw r.error;
       const lastActionAt: Record<string, string> = {};
-      for (const a of ac.data ?? []) if (!lastActionAt[a.patient_id]) lastActionAt[a.patient_id] = a.created_at;
+      for (const a of actions) if (!lastActionAt[a.patient_id]) lastActionAt[a.patient_id] = a.created_at;
       const contactOf: Record<string, string> = {};
       for (const c of ps.data ?? []) contactOf[c.patient_id] = c.staff_id;
-      return { alerts: al.data ?? [], followUps: fu.data ?? [], lastActionAt, contactOf };
+      return { alerts, followUps: fu.data ?? [], lastActionAt, contactOf };
     },
     refetchInterval: 60_000,
   });
