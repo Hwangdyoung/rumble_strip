@@ -1,0 +1,28 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev"
+      ],
+      "port": 8080
+    },
+    {
+      "name": "dev-game",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "DEMO_MODE=on",
+        "npm",
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "8090"
+      ],
+      "port": 8090
+    }
+  ]
+}

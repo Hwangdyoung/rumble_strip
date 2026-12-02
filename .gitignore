@@ -33,3 +33,6 @@ dist-ssr
 
 .DS_Store
 package-lock.json
+
+# 로컬 빌드 결과 (NITRO_PRESET=vercel npm run build)
+.vercel
