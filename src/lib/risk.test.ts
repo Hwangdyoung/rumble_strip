@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computeRisk, progressSummary, RISK_CONFIG, shouldAlert, summaryEvidence } from "./risk";
+import { computeRisk, progressSummary, riskHistory, RISK_CONFIG, shouldAlert, summaryEvidence } from "./risk";
 
 const patient = {
   prescription_start_date: "2026-01-01",
@@ -40,6 +40,25 @@ describe("risk levels", () => {
   it("처방 기간 중 7일 연속 미접속은 치료이탈", () => {
     const logs = [log(0), log(1), log(2), log(10)];
     expect(computeRisk(patient, logs, asOf).level).toBe("치료이탈");
+  });
+
+  it("처방이 끝난 뒤에는 미접속이 쌓이지 않는다 (끝까지 마친 환자는 치료이탈이 아님)", () => {
+    const logs = days(28).filter((d) => d % 7 < 5).map((d) => log(d));
+    const after = new Date(2026, 1, 20, 23); // 처방 끝(1/28) 3주 뒤
+    const r = computeRisk(patient, logs, after);
+    expect(r.level).not.toBe("치료이탈");
+    expect(r).toEqual(computeRisk(patient, logs, new Date(2026, 0, 28, 23)));
+  });
+
+  it("처방 기간 안에 7일 넘게 빠졌다면 끝난 뒤에도 치료이탈로 남는다", () => {
+    const logs = days(18).map((d) => log(d));
+    expect(computeRisk(patient, logs, new Date(2026, 1, 20, 23)).level).toBe("치료이탈");
+  });
+
+  it("점수 추이는 처방 마지막 날까지만 그린다", () => {
+    const h = riskHistory(patient, [log(0)], new Date(2026, 1, 20, 23));
+    expect(h).toHaveLength(28);
+    expect(h.at(-1)?.date).toBe("01-28");
   });
 
   it("다시 접속하면 치료이탈에서 내려간다", () => {

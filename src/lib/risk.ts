@@ -133,8 +133,10 @@ export function computeRisk(patient: PatientLike, logs: PlayLogLike[], asOf: Dat
   const cfg = RISK_CONFIG;
   const f = cfg.formula;
   const start = parseDateKey(patient.prescription_start_date);
-  const totalDays = patient.prescription_weeks * 7;
-  const today = Math.max(0, dayIndex(start, asOf));
+  const totalDays = Math.max(1, patient.prescription_weeks * 7);
+  // 처방이 끝난 뒤에는 처방 마지막 날 기준으로 계산한다.
+  // (끝까지 마친 환자가 종료 7일 뒤 '치료이탈'로 바뀌지 않게. 치료이탈 = 처방 기간 중 7일 이상 연속 미접속)
+  const today = clamp(dayIndex(start, asOf), 0, totalDays - 1);
   const elapsedDays = today + 1;
 
   // 날짜별 플레이 분
@@ -352,7 +354,8 @@ export function computeRisk(patient: PatientLike, logs: PlayLogLike[], asOf: Dat
 /** 날짜별 위험 점수 추이 */
 export function riskHistory(patient: PatientLike, logs: PlayLogLike[], asOf: Date = new Date()) {
   const start = parseDateKey(patient.prescription_start_date);
-  const last = Math.max(0, dayIndex(start, asOf));
+  // computeRisk와 같이 처방 마지막 날까지만 (그 뒤는 같은 값이 이어질 뿐이라 그리지 않음)
+  const last = clamp(dayIndex(start, asOf), 0, Math.max(1, patient.prescription_weeks * 7) - 1);
   const out: { date: string; score: number; level: RiskLevel }[] = [];
   for (let i = 0; i <= last; i++) {
     const d = new Date(start.getTime() + i * DAY);
